@@ -1,0 +1,9 @@
+{
+  "name": "Protocol: Sovereign — 3D Spatial System",
+  "short_name": "Sovereign",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#02040a",
+  "theme_color": "#02040a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#02040a" />
+<title>PROTOCOL: SOVEREIGN // 3D Spatial System</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<!-- Three.js WebGL Engine (Graceful 2D fallback if offline without cache) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<!-- FULL-VIEWPORT 3D WEBGL CANVAS (MONARCH CRYSTAL + 5 ORBITING PORTALS) -->
+<canvas id="webglStage"></canvas>
+<div class="vignette-layer"></div>
+<div class="scanline-overlay"></div>
+
+<!-- 5-STAGE DIMENSIONAL AWAKENING OPENING CINEMA -->
+<div id="awakeningOverlay">
+  <div class="rift-beam" id="riftBeam"></div>
+  <div class="awakening-hud" id="awakeningHud">
+    <div class="sys-alert-tag">[ SYSTEM NOTIFICATION // DIMENSIONAL LINK ]</div>
+    <h1 class="awakening-title">PROTOCOL: SOVEREIGN</h1>
+    <div class="awakening-sub" id="awakeningLog">ASSEMBLING MONARCH POLYHEDRON...</div>
+    <div class="awakening-bar"><div class="awakening-fill" id="awakeningFill"></div></div>
+  </div>
+  <button class="skip-intro-btn" onclick="ENGINE3D.skipIntro()">SKIP AWAKENING ⏭</button>
+</div>
+
+<!-- PERSISTENT FLOATING TOP HUD -->
+<header class="top-hud">
+  <div class="hud-left">
+    <button class="brand-pill" onclick="APP.navigate('hub')" title="Return to 3D Portal Hub">
+      <span class="ai-dot" id="aiDot"></span>
+      <span class="brand-name">SOVEREIGN</span>
+      <span class="rank-pill" id="hudRankPill">E-RANK</span>
+    </button>
+    <div class="core-score-pill" id="coreScorePill" title="Satisfy Daily Readiness Core Score">
+      CORE: <strong id="hudCoreScore">100</strong>
+    </div>
+  </div>
+
+  <nav class="spatial-nav" id="spatialNav">
+    <button class="nav-pill active" data-view="hub" onclick="APP.navigate('hub')">✦ 3D HUB</button>
+    <button class="nav-pill" data-view="syllabus" onclick="APP.navigate('syllabus')">📘 JEE WARFRONT</button>
+    <button class="nav-pill" data-view="vessel" onclick="APP.navigate('vessel')">💪 VESSEL &amp; SKIN</button>
+    <button class="nav-pill" data-view="arena" onclick="APP.navigate('arena')">⚔ ARENA &amp; MOCK</button>
+    <button class="nav-pill" data-view="nexus" onclick="APP.navigate('nexus')">🎙 AI NEXUS</button>
+  </nav>
+
+  <div class="hud-right">
+    <button class="hud-icon-btn active" id="guardHudBtn" onclick="GUARD.toggle()" title="Strict Tutor App & Tab Lock">🛡 STRICT</button>
+    <button class="hud-icon-btn" id="fxHudBtn" onclick="ENGINE3D.toggleFX()" title="Toggle 3D Quality">FX: ULTRA</button>
+    <button class="hud-icon-btn" id="sfxHudBtn" onclick="SFX.toggle()" title="System Audio">🔊</button>
+    <button class="hud-icon-btn" onclick="APP.toggleGearDrawer()" title="AI Key, Backup & Sync">⚙</button>
+    <button class="hud-icon-btn accent" id="modulesBtn" onclick="APP.toggleCornerDrawer()">☰ MODULES ▾</button>
+  </div>
+</header>
+
+<!-- PRESERVED FLOATING TOP-RIGHT CORNER ACCORDION DRAWER -->
+<aside class="corner-drawer" id="cornerDrawer">
+  <div class="c-acc">
+    <button class="c-acc-head" onclick="APP.toggleAcc('cAccSyl','cArrSyl')">
+      <span>▣ JEE &amp; BOARDS SYLLABUS</span><span id="cArrSyl">▾</span>
+    </button>
+    <div class="c-acc-body open" id="cAccSyl">
+      <button class="c-acc-item" onclick="APP.openSyllabusView('11')"><span>Class 11th (39 Ch)</span><span class="tag-ok">ACTIVE</span></button>
+      <button class="c-acc-item gold" onclick="APP.openSyllabusView('12')"><span>Class 12th (40 Ch)</span><span id="c12StatusTag">SETUP</span></button>
+    </div>
+  </div>
+
+  <div class="c-acc violet">
+    <button class="c-acc-head" onclick="APP.toggleAcc('cAccPhy','cArrPhy')">
+      <span>▣ PHYSIQUE &amp; SKINCARE</span><span id="cArrPhy">▾</span>
+    </button>
+    <div class="c-acc-body open" id="cAccPhy">
+      <button class="c-acc-item violet" onclick="APP.openVesselView('workout')"><span>Workouts &amp; BMI</span><span id="cBmiTag">BMI --</span></button>
+      <button class="c-acc-item violet" onclick="APP.openVesselView('skin')"><span>Skin Condition</span><span>LOG</span></button>
+      <button class="c-acc-item" onclick="APP.openOnboarding()"><span>Profile Setup</span><span>EDIT</span></button>
+    </div>
+  </div>
+</aside>
+
+<!-- SLIDE-OVER SYSTEM GEAR DRAWER (API KEY, THINKING LEVEL, BACKUP, ANY.DO) -->
+<aside class="gear-drawer" id="gearDrawer">
+  <div class="panel-hdr">
+    <span>⚙ SYSTEM CORE &amp; INTEGRATIONS</span>
+    <button class="btn-crimson sm" onclick="APP.toggleGearDrawer()">✕</button>
+  </div>
+
+  <div class="gear-block">
+    <label class="lbl">GEMINI API KEY (GOOGLE AI STUDIO)</label>
+    <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key..." />
+    <div class="row" style="margin-top:8px">
+      <select id="modelSelect">
+        <option value="gemini-4-hydrogen">gemini-4-hydrogen (Default)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+        <option value="custom">Custom Model ID...</option>
+      </select>
+      <select id="thinkingSelect" style="max-width:140px">
+        <option value="MEDIUM">Think: MEDIUM</option>
+        <option value="LOW">Think: LOW</option>
+      </select>
+    </div>
+    <input type="text" id="customModelInput" placeholder="Custom model ID" style="display:none;margin-bottom:8px" />
+    <button class="btn-cyan full" id="testAiBtn" onclick="AI.saveAndTest()">SAVE &amp; VERIFY AI LINK</button>
+  </div>
+
+  <div class="gear-block">
+    <label class="lbl">ANDROID DIGITAL WELLBEING &amp; LOCKDOWN</label>
+    <div class="hint">Lock Protocol: Sovereign on your Realme/Android screen during quests so Home/Recents cannot switch apps.</div>
+    <div class="row" style="margin-bottom:0">
+      <button class="btn-violet" style="flex:1" onclick="GUARD.openAndroidGuide()">📱 ANDROID LOCK SETUP</button>
+      <button class="btn-gold" style="flex:1" onclick="GUARD.openFocusArena()">🛡 LAUNCH FOCUS</button>
+    </div>
+  </div>
+
+  <div class="gear-block">
+    <label class="lbl">DATA PERSISTENCE &amp; CLOUD SYNC</label>
+    <div class="row" style="margin-bottom:0">
+      <button style="flex:1" onclick="STORE.exportBackup()">EXPORT JSON</button>
+      <button style="flex:1" onclick="document.getElementById('importFile').click()">IMPORT JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="STORE.importBackup(event)" />
+    </div>
+    <button class="btn-crimson full" style="margin-top:8px" onclick="APP.hardReset()">HARD RESET SYSTEM</button>
+  </div>
+</aside>
+
+<!-- =========================================================
+     VIEW 1: 3D SPATIAL PORTAL HUB & COMMAND COCKPIT
+     ========================================================= -->
+<main class="view-stage active" id="view-hub">
+  <!-- Floating 3D Portal Labels Positioned Over WebGL Constellation -->
+  <div class="portal-hud-ring">
+    <button class="portal-node p-jee" onclick="ENGINE3D.warpTo('syllabus')">
+      <span class="pn-tag">PORTAL 01</span>
+      <strong>JEE WARFRONT</strong>
+      <small id="pNodeJee">0/39 Done • 0 Qs</small>
+    </button>
+    <button class="portal-node p-vessel" onclick="ENGINE3D.warpTo('vessel')">
+      <span class="pn-tag">PORTAL 02</span>
+      <strong>VESSEL FORGE</strong>
+      <small id="pNodeVessel">BMI -- • Gripper Bulk</small>
+    </button>
+    <button class="portal-node p-arena" onclick="ENGINE3D.warpTo('arena')">
+      <span class="pn-tag">PORTAL 03</span>
+      <strong>LOCKDOWN ARENA</strong>
+      <small id="pNodeArena">5-Q Audit &amp; +4/-1 Mock</small>
+    </button>
+    <button class="portal-node p-nexus" onclick="ENGINE3D.warpTo('nexus')">
+      <span class="pn-tag">PORTAL 04</span>
+      <strong>AI VOICE NEXUS</strong>
+      <small id="pNodeNexus">4 Hydrogen • Ready</small>
+    </button>
+    <button class="portal-node p-shadow" onclick="APP.navigate('syllabus','shadows')">
+      <span class="pn-tag">PORTAL 05</span>
+      <strong>SHADOW ARMY</strong>
+      <small id="pNodeShadow">0 Extracted • 0 Patrols</small>
+    </button>
+  </div>
+
+  <!-- Asymmetric Holographic Command Deck Flanking the Central 3D Crystal -->
+  <div class="hub-grid">
+    <!-- LEFT MONOLITH: PLAYER STATUS, HIDDEN STATS & SATISFY CONSUMABLE BUFFS -->
+    <section class="glass-card tilt-card">
+      <div class="panel-hdr">
+        <span>MONARCH STATUS // <span id="hubName">JIGNESH</span></span>
+        <span id="hubLevel" style="color:#fff">LV. 1 • E-RANK</span>
+      </div>
+
+      <div class="xp-row">
+        <span>XP PROGRESSION</span>
+        <span id="hubXpText" style="color:var(--cyan)">0 / 500 XP</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="hubXpFill" style="width:0%"></div></div>
+
+      <div class="stat-matrix">
+        <div class="s-cell"><span>INT</span><strong id="stInt">10</strong></div>
+        <div class="s-cell"><span>STR</span><strong id="stStr">10</strong></div>
+        <div class="s-cell"><span>VIT</span><strong id="stVit">10</strong></div>
+        <div class="s-cell"><span>CHA</span><strong id="stCha">10</strong></div>
+        <div class="s-cell v"><span>INDOMITABLE</span><strong id="stIndom">0</strong></div>
+        <div class="s-cell r"><span>STRIKES</span><strong id="stStrikes">0</strong></div>
+      </div>
+
+      <!-- SATISFY CONSUMABLE BUFF SLOTS -->
+      <div class="buff-section">
+        <div class="lbl" style="margin-bottom:6px">SATISFY ACTIVE CONSUMABLE BUFFS (CLICK TO ACTIVATE)</div>
+        <div class="buff-grid">
+          <button class="buff-slot" id="buffShake" onclick="APP.toggleBuff('shake')">
+            <span class="bf-ico">🥣</span>
+            <div><strong>Pintola PB + Oats</strong><small id="buffShakeSub">Tap when consumed</small></div>
+          </button>
+          <button class="buff-slot" id="buffSkin" onclick="APP.toggleBuff('skin')">
+            <span class="bf-ico">✨</span>
+            <div><strong>AM/PM Skincare</strong><small id="buffSkinSub">Tap when completed</small></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- TENACITY RECOVERY & QUICK ACTIONS -->
+      <div class="row" style="margin-top:10px;margin-bottom:0">
+        <button class="btn-violet" style="flex:1" id="tenacityBtn" onclick="APP.toggleTenacity()">🛡 TENACITY: OFF</button>
+        <button class="btn-gold" style="flex:1" onclick="AI.askSecretary()">⚡ AI NEXT DIRECTIVE</button>
+      </div>
+    </section>
+
+    <!-- CENTER SPACER (LETS THE 3D MONARCH POLYHEDRON SHINE THROUGH) -->
+    <div class="hub-center-spacer">
+      <div class="center-directive-box" id="hubDirectiveBox"></div>
+    </div>
+
+    <!-- RIGHT MONOLITH: STINGY TIME VAULT REACTOR & ACTIVE QUESTS -->
+    <section class="glass-card tilt-card" id="vaultCard">
+      <div class="panel-hdr">
+        <span>TIME VAULT (~5:1 RATIO)</span>
+        <span id="vaultStatusTxt" style="color:var(--green)">UNLOCKED</span>
+      </div>
+
+      <div class="frozen-alert" id="frozenAlert">[VAULT FROZEN] Clear the 0-Reward Penalty Quest to unlock minutes.</div>
+
+      <div class="vault-hud">
+        <div class="vault-num"><span id="vaultMins">0</span><small>FREE MINS</small></div>
+        <div class="vault-controls">
+          <div class="row" style="margin-bottom:6px">
+            <input type="number" id="spendInput" min="5" step="5" value="15" style="max-width:82px" />
+            <button class="btn-cyan" id="spendBtn" onclick="APP.spendTime()" style="flex:1">SPEND</button>
+          </div>
+          <button class="btn-crimson full" onclick="APP.triggerDailyFailure()">REPORT FAILURE (-50%)</button>
+        </div>
+      </div>
+
+      <div class="free-timer-banner" id="freeTimerBanner">
+        <span>FREE TIME RUNNING: <strong id="freeTimerClock">00:00</strong></span>
+        <button class="btn-crimson sm" onclick="APP.stopFreeTimer()">STOP</button>
+      </div>
+
+      <!-- QUICK QUEST LAUNCHER -->
+      <div class="quest-launcher">
+        <div class="row" style="margin-bottom:6px">
+          <select id="qDomain">
+            <option value="deep_study">Deep Study (90m → +15m)</option>
+            <option value="jee_main">JEE Main PYQs (38+ Qs → +15m)</option>
+            <option value="jee_adv">JEE Adv Grind (20+ Qs → +35m)</option>
+            <option value="physique">No-Equip + Gripper Workout (25m → +15m)</option>
+            <option value="maintenance">Pintola Diet + Skincare (8 PM → +10m)</option>
+            <option value="calibration">[0m] Instant 5-Q Benchmark</option>
+          </select>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="qTopic" list="chaptersDatalist" placeholder="Chapter or workout focus..." />
+          <datalist id="chaptersDatalist"></datalist>
+          <button class="btn-violet" onclick="APP.assignQuest()">START</button>
+          <button class="btn-crimson" onclick="APP.begEasier()" title="Warning: Triggers Cowardice Debuff">EASIER?</button>
+        </div>
+      </div>
+
+      <div class="panel-hdr" style="margin-top:4px">
+        <span>ACTIVE QUESTS</span>
+        <span id="activeQuestCount">0</span>
+      </div>
+      <div class="quest-scroll" id="hubQuestList"></div>
+    </section>
+  </div>
+</main>
+
+<!-- =========================================================
+     VIEW 2: JEE WARFRONT, SHADOW ARMY & PAVRANIUM FORMULA GEAR
+     ========================================================= -->
+<section class="view-stage" id="view-syllabus">
+  <div class="glass-card wide-stage">
+    <div class="panel-hdr">
+      <span id="sylStageTitle">JEE WARFRONT // CLASS 11TH SYLLABUS</span>
+      <div class="row" style="margin:0">
+        <button class="btn-cyan sm" id="btnStd11" onclick="APP.openSyllabusView('11')">CLASS 11TH</button>
+        <button class="btn-gold sm" id="btnStd12" onclick="APP.openSyllabusView('12')">CLASS 12TH</button>
+        <button class="btn-crimson sm" onclick="APP.navigate('hub')">← 3D HUB</button>
+      </div>
+    </div>
+
+    <!-- Morpheus Exam Readiness Bar -->
+    <div class="readiness-strip" id="morpheusReadiness"></div>
+
+    <!-- Asura-Style Filter Tabs -->
+    <div class="tab-strip" id="sylFilterTabs">
+      <button class="tab-pill active" onclick="APP.setSylFilter('ALL',this)">ALL CHAPTERS</button>
+      <button class="tab-pill" onclick="APP.setSylFilter('Physics',this)">PHYSICS</button>
+      <button class="tab-pill" onclick="APP.setSylFilter('Chemistry',this)">CHEMISTRY</button>
+      <button class="tab-pill" onclick="APP.setSylFilter('Maths',this)">MATHEMATICS</button>
+      <button class="tab-pill violet" id="tabShadows" onclick="APP.setSylFilter('SHADOWS',this)">👤 SHADOW ARMY &amp; PATROLS</button>
+      <button class="tab-pill gold" id="tabShards" onclick="APP.setSylFilter('SHARDS',this)">⚒ PAVRANIUM FORMULA GEAR</button>
+    </div>
+
+    <div id="sylDirectoryPane">
+      <div class="syl-cols-hdr">
+        <div>CHAPTER &amp; 5-ITEM ACCORDION (STATUS • FEARS • Qs LEFT)</div>
+        <div style="text-align:center">ADV Qs</div>
+        <div style="text-align:center">MAINS Qs</div>
+        <div style="text-align:center">NORM Qs</div>
+      </div>
+      <div id="sylRowsContainer"></div>
+
+      <!-- FINAL BOTTOM ROW: MOCK TESTS SOLVED -->
+      <div class="mock-ledger-footer">
+        <div>
+          <strong style="color:#ffe07d;font-family:var(--f-disp);font-size:0.84rem" id="mockLedgerTitle">MOCK TESTS SOLVED (CLASS 11TH)</strong>
+          <div class="hint" style="margin:0">Advance, Major &amp; Normal full tests completed in this standard.</div>
+        </div>
+        <div><label class="lbl" style="color:#ff8da3;text-align:center">ADVANCE TESTS</label><input type="number" min="0" id="tAdv" class="num-box" onchange="APP.saveTestLedger()" /></div>
+        <div><label class="lbl" style="color:#ffe07d;text-align:center">MAJOR TESTS</label><input type="number" min="0" id="tMajor" class="num-box" onchange="APP.saveTestLedger()" /></div>
+        <div><label class="lbl" style="color:var(--cyan);text-align:center">NORMAL TESTS</label><input type="number" min="0" id="tNorm" class="num-box" onchange="APP.saveTestLedger()" /></div>
+      </div>
+    </div>
+
+    <!-- Shadow Army & Igris Spaced-Repetition Patrols -->
+    <div id="shadowArmyPane" style="display:none"></div>
+
+    <!-- Pavranium Error-Shard Salvage & Formula Sheets -->
+    <div id="pavraniumPane" style="display:none"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     VIEW 3: VESSEL FORGE (BMI, 26 EXERCISES & SKIN EVOLUTION)
+     ========================================================= -->
+<section class="view-stage" id="view-vessel">
+  <div class="glass-card wide-stage violet">
+    <div class="panel-hdr">
+      <span>VESSEL FORGE // ZERO-EQUIPMENT BULK &amp; SKIN ALCHEMY</span>
+      <button class="btn-crimson sm" onclick="APP.navigate('hub')">← 3D HUB</button>
+    </div>
+
+    <div class="tab-strip">
+      <button class="tab-pill active" id="vTabWork" onclick="APP.setVesselTab('workout')">💪 WORKOUTS, BMI &amp; PINTOLA BULK</button>
+      <button class="tab-pill" id="vTabSkin" onclick="APP.setVesselTab('skin')">✨ SKIN CONDITION &amp; EVOLUTION</button>
+    </div>
+
+    <div id="vesselWorkPane">
+      <div class="bmi-card">
+        <div style="flex:1;min-width:240px">
+          <div class="lbl">LIVE BMI &amp; WEIGHT-GAIN SURPLUS ENGINE</div>
+          <div id="vBmiHeadline" style="font-size:0.95rem;font-weight:700;margin:4px 0"></div>
+          <div class="bmi-track"><div class="bmi-pin" id="vBmiPin" style="left:25%"></div></div>
+          <div id="vDietRule" style="font-size:0.78rem;color:#ffe07d"></div>
+        </div>
+        <div class="row" style="margin:0">
+          <div><label class="lbl">HEIGHT (CM)</label><input type="number" id="vHeight" style="width:88px" onchange="APP.updateBiometrics()" /></div>
+          <div><label class="lbl">WEIGHT (KG)</label><input type="number" step="0.5" id="vWeight" style="width:88px" onchange="APP.updateBiometrics()" /></div>
+          <button class="btn-green" id="vCoachBtn" onclick="AI.askWorkoutCoach(true)">AI COACH SESSION</button>
+        </div>
+      </div>
+
+      <div class="ai-drawer-box" id="vCoachOutput"></div>
+
+      <div class="tab-strip" id="exFilterTabs">
+        <button class="tab-pill active" onclick="APP.renderExercises('ALL',this)">ALL (26)</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Chest & Push',this)">CHEST &amp; PUSH</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Back & Pull',this)">BACK &amp; PULL</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Legs & Mass',this)">LEGS &amp; MASS</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Shoulders',this)">SHOULDERS</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Core & Abs',this)">CORE &amp; ABS</button>
+        <button class="tab-pill" onclick="APP.renderExercises('Gripper & Forearms',this)">HAND GRIPPER</button>
+      </div>
+      <div class="grid-2" id="exerciseGrid"></div>
+    </div>
+
+    <div id="vesselSkinPane" style="display:none">
+      <div class="grid-2" style="margin-bottom:10px">
+        <div><label class="lbl">SKIN TYPE</label><select id="skType"><option>Oily</option><option>Combination</option><option>Dry</option><option>Normal</option><option>Sensitive</option></select></div>
+        <div><label class="lbl">ACNE / BLACKHEADS</label><select id="skAcne"><option>Clear / Rare</option><option>Mild (Occasional pimples/blackheads)</option><option>Moderate (Active breakouts)</option><option>Severe / Persistent</option></select></div>
+        <div><label class="lbl">OILINESS / SEBUM</label><select id="skOil"><option>Balanced</option><option>High / Greasy T-Zone</option><option>Low / Dry &amp; Tight</option></select></div>
+        <div><label class="lbl">TAN / PIGMENTATION</label><select id="skPig"><option>Minimal / Even</option><option>Visible Sun Tan</option><option>Post-Acne Dark Marks</option><option>Both Tan &amp; Dark Marks</option></select></div>
+        <div><label class="lbl">TEXTURE / PORES / DARK CIRCLES</label><select id="skTex"><option>Mostly Smooth</option><option>Rough / Visible Pores</option><option>Dark Circles / Tired Eyes</option><option>Both Pores &amp; Dark Circles</option></select></div>
+        <div><label class="lbl">HYDRATION &amp; BARRIER</label><select id="skHyd"><option>Normal / Healthy</option><option>Dehydrated / Dull</option><option>Irritated / Redness</option></select></div>
+      </div>
+      <div style="margin-bottom:8px"><label class="lbl">AM &amp; PM ROUTINE PRODUCTS</label><input type="text" id="skRoutine" /></div>
+      <div style="margin-bottom:10px"><label class="lbl">WEEKLY OBSERVATION</label><textarea id="skNotes" placeholder="Log weekly changes in acne, tan, or texture..."></textarea></div>
+      <div class="row">
+        <button class="btn-green" style="flex:2" onclick="APP.saveSkinSnapshot()">SAVE SKIN SNAPSHOT</button>
+        <button class="btn-violet" style="flex:1" id="vSkinAiBtn" onclick="AI.askSkinAdvisor()">AI SKINCARE AUDIT</button>
+      </div>
+      <div class="ai-drawer-box" id="vSkinOutput"></div>
+      <div class="lbl" style="margin:10px 0 6px">SKIN EVOLUTION TIMELINE</div>
+      <div class="log-stream" id="skinTimeline"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     VIEW 4: LOCKDOWN ARENA (5-Q AUDIT, MOCK GENERATOR & RADAR)
+     ========================================================= -->
+<section class="view-stage" id="view-arena">
+  <div class="glass-card wide-stage gold">
+    <div class="panel-hdr">
+      <span>LOCKDOWN ARENA // AUTONOMOUS MOCK TESTS &amp; MASTERY RADAR</span>
+      <button class="btn-crimson sm" onclick="APP.navigate('hub')">← 3D HUB</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- Autonomous +4 / -1 Mock Test Generator -->
+      <div class="sub-box">
+        <div class="panel-hdr"><span>📝 AUTONOMOUS MOCK TEST GENERATOR (+4 / -1)</span></div>
+        <div id="mockSetupPane">
+          <div class="hint">Gemini 4 Hydrogen builds a timed CBT exam targeting your syllabus &amp; Fears, grades it (+4 / -1), salvages mistakes into Pavranium Formula Sheets, and updates your Test Ledger.</div>
+          <label class="lbl">TEST PATTERN</label>
+          <select id="mkPattern" style="margin-bottom:8px">
+            <option value="mini">Mini JEE Main Sprint (10 Qs • 25m → +15m)</option>
+            <option value="main">Major JEE Main Mock (15 Qs • 45m → +25m)</option>
+            <option value="adv">JEE Advanced Paper (10 Hard Qs • 45m → +35m)</option>
+            <option value="boards">Class 12 Boards Concept Test (10 Qs • 30m → +15m)</option>
+          </select>
+          <div class="row">
+            <select id="mkSubj"><option value="PCM">Mixed PCM</option><option value="Physics">Physics</option><option value="Chemistry">Chemistry</option><option value="Maths">Maths</option></select>
+            <select id="mkClass"><option value="11">Class 11th</option><option value="12">Class 12th</option><option value="both">11th + 12th</option></select>
+          </div>
+          <input type="text" id="mkCustomTopics" placeholder="Optional specific chapters (blank = AI auto-target)" style="margin-bottom:8px" />
+          <div class="err" id="mockErr"></div>
+          <button class="btn-gold full" id="genMockBtn" onclick="MOCK.generate()">GENERATE &amp; LAUNCH MOCK TEST</button>
+        </div>
+
+        <div id="mockRunPane" style="display:none">
+          <div class="exam-hud-bar">
+            <span>TIME: <strong id="mkTimer" style="color:var(--gold)">00:00</strong></span>
+            <span>+4 / -1</span>
+            <span>TAB VIOLATIONS: <strong id="mkTabViol" style="color:var(--red)">0/2</strong></span>
+          </div>
+          <div class="mock-palette" id="mkPalette"></div>
+          <div class="exam-q-card" id="mkQuestionBox" oncopy="return false" oncontextmenu="return false"></div>
+          <div class="row" style="margin-top:8px;margin-bottom:0">
+            <button onclick="MOCK.nav(-1)">← PREV</button>
+            <button class="btn-violet" onclick="MOCK.toggleReview()">REVIEW</button>
+            <button onclick="MOCK.nav(1)">NEXT →</button>
+            <button class="btn-green" style="margin-left:auto" onclick="MOCK.submit(false)">SUBMIT</button>
+          </div>
+        </div>
+
+        <div id="mockResultPane" style="display:none"></div>
+      </div>
+
+      <!-- Satisfy Mastery Radar & System Audit Feed -->
+      <div class="sub-box">
+        <div class="panel-hdr"><span>◈ SATISFY MASTERY RADAR &amp; FORENSIC LOG</span></div>
+        <div id="arenaMasteryList" style="display:flex;flex-direction:column;gap:8px;max-height:270px;overflow-y:auto;margin-bottom:12px"></div>
+        <div class="lbl">FORENSIC AUDIT &amp; GUARD LOG</div>
+        <div class="log-stream" id="arenaLogList" style="max-height:210px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     VIEW 5: SOVEREIGN AI NEXUS (VOICE + TEXT + GOOGLE/YT)
+     ========================================================= -->
+<section class="view-stage" id="view-nexus">
+  <div class="nexus-chamber">
+    <div class="nx-hdr">
+      <div class="row" style="margin:0">
+        <span class="nx-badge">SYSTEM LINK</span>
+        <strong class="nx-title">MORPHEUS × BERU // OMNI AI NEXUS</strong>
+      </div>
+      <div class="row" style="margin:0" id="nxDomainBar">
+        <button class="tab-pill active" data-dom="omni" onclick="NEXUS.setDomain('omni',this)">✦ OMNI</button>
+        <button class="tab-pill" data-dom="jee" onclick="NEXUS.setDomain('jee',this)">📘 JEE</button>
+        <button class="tab-pill" data-dom="workout" onclick="NEXUS.setDomain('workout',this)">💪 WORKOUT</button>
+        <button class="tab-pill" data-dom="diet" onclick="NEXUS.setDomain('diet',this)">🥣 DIET</button>
+        <button class="tab-pill" data-dom="skin" onclick="NEXUS.setDomain('skin',this)">✨ SKIN</button>
+        <button class="btn-crimson sm" onclick="APP.navigate('hub')">← 3D HUB</button>
+      </div>
+    </div>
+
+    <div class="nexus-grid">
+      <!-- Audio-Reactive Voice Core Wing -->
+      <div class="nx-left">
+        <div class="voice-core-wrap">
+          <canvas id="voiceCoreCanvas"></canvas>
+          <div class="voice-status-pill" id="voiceStatusPill">CORE // STANDBY</div>
+        </div>
+        <div class="nx-mini-stats">
+          <div><span>ENGINE</span><strong id="nxEngLbl">4 HYDROGEN (MED)</strong></div>
+          <div><span>ENERGY</span><strong id="nxStateLbl">FOCUSED</strong></div>
+        </div>
+        <div class="lbl" style="width:100%;margin-top:4px">QUICK DIRECTIVES</div>
+        <div id="nxQuickList" class="nx-quick-list"></div>
+      </div>
+
+      <!-- Context Strip + Holographic Feed + Voice/Text Input -->
+      <div class="nx-right">
+        <div class="nx-ctx-bar">
+          <div class="row" style="margin-bottom:6px">
+            <select id="userStateSel" onchange="NEXUS.saveState()" style="max-width:205px">
+              <option>Normal / Focused</option>
+              <option>High Energy / Beast Mode</option>
+              <option>Tired / Low Sleep</option>
+              <option>Stressed / Backlog Overwhelm</option>
+              <option>Sick / Recovery Day (Tenacity)</option>
+            </select>
+            <input type="text" id="evtTitle" placeholder="Log Exam, Test or Holiday..." />
+            <select id="evtType" style="max-width:106px"><option value="exam">Exam</option><option value="holiday">Holiday</option></select>
+            <input type="date" id="evtDate" style="max-width:136px" />
+            <button class="btn-gold sm" onclick="NEXUS.addEvent()">+ ADD</button>
+          </div>
+          <div id="eventsChipRow" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+
+        <div class="chat-feed" id="chatFeed"></div>
+        <div class="live-transcript" id="liveTranscript"></div>
+
+        <div class="nx-input-row">
+          <button class="mic-orb" id="micOrbBtn" onclick="NEXUS.toggleVoice()" title="Speak to AI">🎤</button>
+          <input type="text" id="chatInput" placeholder="Tell AI your mood, exams, holidays, weight, reps, skin, or ask any doubt..." onkeydown="if(event.key==='Enter')NEXUS.send(false)" />
+          <button class="btn-cyan" id="chatSendBtn" onclick="NEXUS.send(false)">SEND</button>
+          <button class="btn-gold" id="chatSearchBtn" onclick="NEXUS.send(true)">🔍 GOOGLE + YT</button>
+        </div>
+        <div class="row" style="margin:0;justify-content:space-between">
+          <label class="chk-lbl"><input type="checkbox" id="voiceReplyChk" checked /> 🔊 SPEAK AI REPLIES</label>
+          <div class="row" style="margin:0">
+            <button class="sm" onclick="window.speechSynthesis&&window.speechSynthesis.cancel();NEXUS.setCoreState('standby')">⏹ MUTE</button>
+            <button class="btn-crimson sm" onclick="NEXUS.clearChat()">CLEAR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     MODALS: ONBOARDING, CLASS 12 SETUP, 5-Q AUDIT & STRICT GUARD
+     ========================================================= -->
+<div class="modal-bg" id="onbModal">
+  <div class="glass-card modal-card wide">
+    <div class="panel-hdr"><span>[ PROFILE CALIBRATION // CLASS 11TH SETUP ]</span><span id="onbStepLbl">STEP 1 / 3</span></div>
+    <div class="tab-strip">
+      <button class="tab-pill active" id="onbTab1" onclick="APP.setOnbStep(1)">1. Height, Weight &amp; Reps</button>
+      <button class="tab-pill" id="onbTab2" onclick="APP.setOnbStep(2)">2. Skin Condition</button>
+      <button class="tab-pill" id="onbTab3" onclick="APP.setOnbStep(3)">3. Class 11th Chapters</button>
+    </div>
+    <div id="onbStep1">
+      <div class="grid-3" style="margin-bottom:10px">
+        <div><label class="lbl">NAME</label><input type="text" id="onbName" placeholder="Jignesh" /></div>
+        <div><label class="lbl">HEIGHT (CM)</label><input type="number" id="onbHeight" placeholder="172" oninput="APP.updateOnbBMI()" /></div>
+        <div><label class="lbl">WEIGHT (KG)</label><input type="number" step="0.5" id="onbWeight" placeholder="54" oninput="APP.updateOnbBMI()" /></div>
+      </div>
+      <div class="bmi-card" style="padding:10px 12px"><div id="onbBmiText">Enter Height &amp; Weight to calculate BMI &amp; surplus</div><strong id="onbBmiVal" style="color:var(--gold);font-family:var(--f-disp)">--</strong></div>
+      <div class="lbl" style="margin-bottom:6px">1-SET MAX REPS / SECONDS (ZERO EQUIPMENT + HAND GRIPPER ONLY)</div>
+      <div class="grid-3" style="margin-bottom:10px">
+        <div><label class="lbl">PUSH-UPS</label><input type="number" id="onbPush" placeholder="15" /></div>
+        <div><label class="lbl">SQUATS</label><input type="number" id="onbSquat" placeholder="25" /></div>
+        <div><label class="lbl">TOWEL/TABLE ROWS</label><input type="number" id="onbRow" placeholder="10" /></div>
+        <div><label class="lbl">PIKE PUSH-UPS</label><input type="number" id="onbPike" placeholder="6" /></div>
+        <div><label class="lbl">PLANK (SEC)</label><input type="number" id="onbPlank" placeholder="45" /></div>
+        <div><label class="lbl">HAND GRIPPER</label><input type="number" id="onbGrip" placeholder="20" /></div>
+      </div>
+      <button class="btn-violet full" onclick="APP.setOnbStep(2)">NEXT: SKIN CONDITION →</button>
+    </div>
+    <div id="onbStep2" style="display:none">
+      <div class="grid-2" style="margin-bottom:10px">
+        <div><label class="lbl">SKIN TYPE</label><select id="onbSkType"><option>Oily</option><option selected>Combination</option><option>Dry</option><option>Normal</option><option>Sensitive</option></select></div>
+        <div><label class="lbl">ACNE / BLACKHEADS</label><select id="onbSkAcne"><option>Clear / Rare</option><option selected>Mild (Occasional pimples/blackheads)</option><option>Moderate (Active breakouts)</option><option>Severe / Persistent</option></select></div>
+        <div><label class="lbl">OILINESS</label><select id="onbSkOil"><option selected>Balanced</option><option>High / Greasy T-Zone</option><option>Low / Dry &amp; Tight</option></select></div>
+        <div><label class="lbl">TAN / PIGMENTATION</label><select id="onbSkPig"><option selected>Minimal / Even</option><option>Visible Sun Tan</option><option>Post-Acne Dark Marks</option><option>Both Tan &amp; Dark Marks</option></select></div>
+        <div><label class="lbl">TEXTURE / DARK CIRCLES</label><select id="onbSkTex"><option selected>Mostly Smooth</option><option>Rough / Visible Pores</option><option>Dark Circles / Tired Eyes</option><option>Both Pores &amp; Dark Circles</option></select></div>
+        <div><label class="lbl">BARRIER / HYDRATION</label><select id="onbSkHyd"><option selected>Normal / Healthy</option><option>Dehydrated / Dull</option><option>Irritated / Redness</option></select></div>
+      </div>
+      <input type="text" id="onbSkRout" placeholder="Current AM & PM routine..." style="margin-bottom:10px" />
+      <div class="row" style="margin:0"><button onclick="APP.setOnbStep(1)" style="flex:1">← BACK</button><button class="btn-violet" onclick="APP.setOnbStep(3)" style="flex:2">NEXT: CLASS 11TH →</button></div>
+    </div>
+    <div id="onbStep3" style="display:none">
+      <div class="tab-strip" id="onbSubjTabs">
+        <button class="tab-pill active" onclick="APP.renderQuickSyl('11','Physics','onb11List','onbSubjTabs',this)">Physics (14)</button>
+        <button class="tab-pill" onclick="APP.renderQuickSyl('11','Chemistry','onb11List','onbSubjTabs',this)">Chemistry (11)</button>
+        <button class="tab-pill" onclick="APP.renderQuickSyl('11','Maths','onb11List','onbSubjTabs',this)">Maths (14)</button>
+      </div>
+      <div id="onb11List" style="max-height:310px;overflow-y:auto;margin-bottom:10px"></div>
+      <div class="row" style="margin:0"><button onclick="APP.setOnbStep(2)" style="flex:1">← BACK</button><button class="btn-green" onclick="APP.finishOnboarding()" style="flex:2">SAVE &amp; AWAKEN SYSTEM</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cls12Modal">
+  <div class="glass-card modal-card wide gold">
+    <div class="panel-hdr"><span>CLASS 12TH CALIBRATION (JEE + BOARDS)</span><span>FIRST-TIME UNLOCK</span></div>
+    <div class="tab-strip" id="c12Tabs">
+      <button class="tab-pill active" onclick="APP.renderQuickSyl('12','Physics','c12List','c12Tabs',this)">Physics (14)</button>
+      <button class="tab-pill" onclick="APP.renderQuickSyl('12','Chemistry','c12List','c12Tabs',this)">Chemistry (12)</button>
+      <button class="tab-pill" onclick="APP.renderQuickSyl('12','Maths','c12List','c12Tabs',this)">Maths (14)</button>
+    </div>
+    <div id="c12List" style="max-height:330px;overflow-y:auto;margin-bottom:10px"></div>
+    <div class="row" style="margin:0"><button class="btn-gold" style="flex:2" onclick="APP.finishClass12()">ACTIVATE CLASS 12TH</button><button class="btn-crimson" style="flex:1" onclick="APP.closeModal('cls12Modal')">CANCEL</button></div>
+  </div>
+</div>
+
+<!-- STAGE 1 PROOF OF WORK -->
+<div class="modal-bg" id="claimModal">
+  <div class="glass-card modal-card">
+    <div class="panel-hdr"><span>STAGE 1 // PROOF OF WORK</span><span id="claimRankTag">AUDIT</span></div>
+    <div id="claimTitle" style="font-weight:700;margin-bottom:4px"></div>
+    <div id="claimClock" style="font-family:var(--f-mono);font-size:0.74rem;color:var(--green);margin-bottom:10px"></div>
+    <div id="claimStudyBox">
+      <div class="row"><input type="number" id="cAtt" min="0" placeholder="Attempted Qs" /><input type="number" id="cCor" min="0" placeholder="Correct Qs" /><input type="number" id="cWrg" min="0" placeholder="Wrong Qs" /></div>
+      <textarea id="cMistake" placeholder="Specific Wrong Question Log (Required if Wrong > 0 — salvages into Pavranium Formula Sheet)..."></textarea>
+    </div>
+    <textarea id="cSummary" style="margin-top:8px" placeholder="Detailed concept / workout / diet & skincare summary..."></textarea>
+    <div style="margin-top:8px"><label class="lbl">OPTIONAL ROUGH-WORK PHOTO (AI VISION CHECK)</label><input type="file" id="cImg" accept="image/*" /></div>
+    <div class="err" id="claimErr"></div>
+    <div class="row" style="margin-top:10px;margin-bottom:0"><button class="btn-violet" id="launchExamBtn" onclick="AI.launchExam()" style="flex:2">ENTER BERU'S 5-Q AUDIT →</button><button class="btn-crimson" onclick="APP.closeModal('claimModal')" style="flex:1">CANCEL</button></div>
+  </div>
+</div>
+
+<!-- STAGE 2 BERU 5-Q EXAM -->
+<div class="modal-bg" id="examModal">
+  <div class="glass-card modal-card violet">
+    <div class="panel-hdr"><span>STAGE 2 // BERU'S 5-QUESTION AUDIT</span><span id="examTopicLbl">TOPIC</span></div>
+    <div class="exam-hud-bar">
+      <span>TIME: <strong id="examTimer" style="color:var(--gold)">10:00</strong></span>
+      <span>L1 → L5 ESCALATION</span>
+      <span>TAB SWITCHES: <strong id="examTabCnt" style="color:var(--red)">0/2</strong></span>
+    </div>
+    <div id="examQsBox"></div>
+    <div class="err" id="examErr"></div>
+    <div class="row" style="margin-top:10px;margin-bottom:0"><button class="btn-violet" id="submitExamBtn" onclick="AI.submitExam(false)" style="flex:2">SUBMIT FOR VERDICT</button><button class="btn-crimson" onclick="APP.forfeitExam()" style="flex:1">FORFEIT</button></div>
+  </div>
+</div>
+
+<!-- STAGE 3 VERDICT -->
+<div class="modal-bg" id="verdictModal">
+  <div class="glass-card modal-card">
+    <div class="panel-hdr"><span>STAGE 3 // FORENSIC VERDICT</span><span id="verdictBadge">SCORE</span></div>
+    <div id="verdictBody"></div>
+    <button class="btn-cyan full" style="margin-top:10px" onclick="APP.closeModal('verdictModal')">CONTINUE</button>
+  </div>
+</div>
+
+<!-- STRICT TUTOR LOCKDOWN ARENA (WINDOWS & ANDROID) -->
+<div id="focusLockOverlay">
+  <div class="glass-card violet" style="width:min(740px,96vw);text-align:center">
+    <div class="panel-hdr"><span>🛡 STRICT TUTOR LOCKDOWN ARENA</span><span id="focViolLbl" style="color:var(--green)">MONITORING</span></div>
+    <div id="focTitle" style="font-size:1.05rem;font-weight:700"></div>
+    <div id="focSub" style="font-size:0.78rem;color:var(--muted);margin-top:3px"></div>
+    <div class="focus-big-clock" id="focClock">00m 00s</div>
+    <div class="hint" style="color:#ff9eb0">Leaving this screen freezes your quest clock, triggers voice scolding, and deducts Vault minutes.</div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn-green" onclick="GUARD.enterFullscreen()">⛶ FULLSCREEN LOCK</button>
+      <button class="btn-gold" onclick="GUARD.openAndroidGuide()">📱 ANDROID APP PINNING</button>
+      <button class="btn-violet" onclick="GUARD.safeOpenNexus()">🎙 AI DOUBT (SAFE)</button>
+      <button class="btn-cyan" id="focFinishBtn" onclick="GUARD.completeFromFocus()">COMPLETE</button>
+      <button class="btn-crimson" onclick="GUARD.closeFocusArena()">MINIMIZE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANDROID DIGITAL WELLBEING & APP PINNING MODAL -->
+<div class="modal-bg" id="androidLockModal">
+  <div class="glass-card modal-card violet">
+    <div class="panel-hdr"><span>📱 ANDROID DIGITAL WELLBEING &amp; APP-LOCK GUARD</span><button class="btn-crimson sm" onclick="APP.closeModal('androidLockModal')">✕</button></div>
+    <div class="sub-box" style="margin-bottom:10px">
+      <strong style="color:var(--cyan)">1. OS-Level App Pinning (Blocks Home, Back &amp; Recents on Realme UI / Android)</strong>
+      <div class="hint" style="margin-top:4px">
+        • Open phone <strong>Settings → Security &amp; privacy → More security &amp; privacy → App pinning</strong> and turn it <strong>ON</strong> (enable <em>Ask for PIN before unpinning</em>).<br/>
+        • Swipe up to open <strong>Recent Apps</strong>, tap the icon/menu on <strong>Protocol: Sovereign</strong>, and tap <strong>Pin</strong>. Android OS now physically blocks switching to Roblox, YouTube, or Instagram until your quest ends!
+      </div>
+    </div>
+    <div class="sub-box" style="margin-bottom:10px">
+      <strong style="color:#ffe07d">2. Digital Wellbeing Focus Mode &amp; Screen-Time Sync</strong>
+      <div class="hint" style="margin-top:4px">
+        • Enable <strong>Digital Wellbeing → Focus mode</strong> (selecting distracting apps) from your Quick Settings tile whenever starting a Deep Study quest.<br/>
+        • Log today's distracting app minutes below so Morpheus &amp; Beru factor it into your discipline audit:
+      </div>
+      <div class="row" style="margin-top:6px;margin-bottom:0">
+        <input type="number" id="dwDistractMins" min="0" placeholder="Distracting app mins today (from Digital Wellbeing)" />
+        <button class="btn-gold" onclick="GUARD.logDigitalWellbeing()">SYNC TO AUDIT</button>
+      </div>
+    </div>
+    <div class="sub-box">
+      <strong style="color:#80ffb8">3. Native Android APK Upgrade (SovereignGuardService.kt)</strong>
+      <div class="hint" style="margin-top:4px;margin-bottom:0">
+        Your project folder includes <code>SovereignGuardService.kt</code>—when packaged into an Android APK, it reads <code>UsageStatsManager</code> directly and pops an automatic blocking overlay if any blacklisted app opens during a quest.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="engine3d.js"></script>
+<script src="cinema_audio.js"></script>
+<script src="app.js"></script>
+<script src="rooms_polish.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="cloud_auth.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
